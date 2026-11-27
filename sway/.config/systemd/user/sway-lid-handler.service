@@ -1,0 +1,8 @@
+[Unit]
+Description=Handle Sway laptop lid events
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/systemd-inhibit --what=handle-lid-switch --who=lid-handler "--why=Custom lid handling" %h/.config/sway/scripts/lid-handler.sh
+Restart=on-failure
+RestartSec=1
