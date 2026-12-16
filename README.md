@@ -213,6 +213,22 @@ picker, close any open file dialog and reload its separate service:
 systemctl --user restart xdg-desktop-portal-gtk.service
 ```
 
+### Local Wallpaper
+
+Sway loads `$HOME/Pictures/wallpapers/current` on startup and reload, scaling
+the image to fill each display. Images stay outside this repository. Put your
+wallpapers in `$HOME/Pictures/wallpapers/`, then select one with a symlink
+(replace `example.jpg` with your image's filename):
+
+```bash
+mkdir -p "$HOME/Pictures/wallpapers"
+ln -sfn example.jpg "$HOME/Pictures/wallpapers/current"
+swaymsg reload
+```
+
+Run the symlink and reload commands again to change wallpapers. If the selected
+image is unavailable, Sway uses the Nord Darker background color `#21252D`.
+
 ### Firefox Privacy and Performance Baseline
 
 The Firefox package keeps a small `user.js` in version control without storing
