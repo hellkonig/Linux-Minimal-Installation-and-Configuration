@@ -172,7 +172,7 @@ stow -t ~ alacritty bash fcitx5 firefox fontconfig gtk-3.0 gtk-4.0 nvim sway the
 | `gtk-3.0` | GTK3 theme settings | `~/.config/gtk-3.0/` |
 | `gtk-4.0` | GTK4 theme settings | `~/.config/gtk-4.0/` |
 | `nvim` | Neovim editor | `~/.config/nvim/` |
-| `sway` | Wayland window manager | `~/.config/sway/` |
+| `sway` | Wayland window manager and desktop portal routing | `~/.config/sway/`, `~/.config/xdg-desktop-portal/sway-portals.conf` |
 | `themes` | Nord-Darker base themes for GTK3 and GTK4 | `~/.themes/` |
 | `waybar` | Status bar for Wayland | `~/.config/waybar/` |
 | `wofi` | Application launcher | `~/.config/wofi/` |
@@ -228,6 +228,38 @@ swaymsg reload
 
 Run the symlink and reload commands again to change wallpapers. If the selected
 image is unavailable, Sway uses the Nord Darker background color `#21252D`.
+
+### Video Playback and Idle Locking
+
+Sway locks after five minutes of inactivity and suspends after ten minutes.
+Applications can hold a Wayland idle inhibitor while a video is playing, so
+watching a video does not require mouse or keyboard input to keep the session
+awake.
+
+The `sway` package includes a Sway-specific `sway-portals.conf` that disables
+the GTK Inhibit portal. That backend relies on GNOME SessionManager or a
+ScreenSaver service, neither of which runs in this setup. It can report success
+without inhibiting idle, preventing Firefox from trying its native Wayland
+fallback. Other portal interfaces keep the usual `wlr;gtk` backend preference.
+See the [upstream GTK portal issue](https://github.com/flatpak/xdg-desktop-portal-gtk/issues/465).
+
+After updating an existing installation, link the new portal configuration and
+restart the portal service with any screen sharing or file dialogs closed:
+
+```bash
+stow -t ~ -R sway
+systemctl --user restart xdg-desktop-portal.service
+```
+
+Fully quit and reopen Firefox so it selects the working inhibition backend.
+Use native Wayland mode (`Window Protocol: wayland` in `about:support`). Check
+that a visible playing video stays awake beyond five minutes, then pause it
+and check that normal idle locking returns. To inspect application inhibitors,
+find Firefox's `idle_inhibitors.application` field in the window tree:
+
+```bash
+swaymsg -t get_tree
+```
 
 ### Firefox Privacy and Performance Baseline
 
